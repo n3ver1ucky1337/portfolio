@@ -1,0 +1,9 @@
+# OS / editors
+Thumbs.db
+Desktop.ini
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.log
+node_modules/
