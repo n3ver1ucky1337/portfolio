@@ -1077,7 +1077,6 @@ main, .footer { position: relative; z-index: 2; }
 .track.is-active .track__num { color: var(--red); }
 .track.is-active .track__name { color: #fff; }
 .track.is-active .track__cover { border-color: rgba(255, 43, 43, 0.55); }
-.playlist__note { padding: 13px 16px 15px; border-top: 1px solid var(--line); font-size: 0.72rem; line-height: 1.6; color: var(--muted-2); }
 
 /* ============================================================
    SKILLS
