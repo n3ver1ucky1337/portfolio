@@ -851,7 +851,7 @@ main, .footer { position: relative; z-index: 2; }
   font-size: clamp(0.8rem, 1.3vw, 0.95rem);
   line-height: 1.4;
   letter-spacing: -0.01em;
-  color: rgba(244, 239, 231, 0.34);
+  color: rgba(244, 239, 231, 0.42);
   transition: opacity 0.35s, color 0.2s;
   cursor: default;
 }
@@ -874,11 +874,50 @@ main, .footer { position: relative; z-index: 2; }
   cursor: default;
 }
 .lyrics__line--current[data-time] { cursor: pointer; }
-.lyrics__line--current.swap { animation: lyricSwap 0.36s var(--ease) both; }
+.lyrics__line--current.swap { animation: lyricSwap 0.3s var(--ease) both; }
 @keyframes lyricSwap {
-  from { opacity: 0; transform: translateY(9px); filter: blur(3px); }
-  to { opacity: 1; transform: none; filter: drop-shadow(0 0 22px rgba(255, 43, 43, 0.16)); }
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
 }
+/* Короткие строки быстрых песен: сразу целиком, мягкое появление без «допечатки» */
+.lyrics__line--current.is-fast {
+  background-image: linear-gradient(90deg, var(--cream) 0 100%);
+}
+.lyrics__line--current.is-fast.swap { animation: lyricFastIn 0.18s ease-out both; }
+@keyframes lyricFastIn {
+  from { opacity: 0.25; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Кнопка «включить звук», если браузер заблокировал автозапуск со звуком */
+.sound-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 160;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border: 1px solid var(--red);
+  background: rgba(10, 5, 6, 0.92);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 14px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0.3s, background 0.2s, color 0.2s;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6), 0 0 34px rgba(255, 43, 43, 0.22);
+}
+.sound-hint.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.sound-hint svg { width: 17px; height: 17px; color: var(--red); animation: blink 1.2s steps(2, start) infinite; flex: 0 0 auto; }
+.sound-hint:hover { background: var(--red); color: #0a0505; }
+.sound-hint:hover svg { color: #0a0505; }
 .lyrics__line--current.is-message {
   font-family: var(--mono);
   font-weight: 500;

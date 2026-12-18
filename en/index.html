@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070506">
+  <meta name="description" content="Voices — Telegram bots, scripts, automation and websites. Portfolio.">
+  <title>Voices — Portfolio // Telegram Bots &amp; Automation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070506'/%3E%3Cpath d='M15 16l17 34 17-34' stroke='%23ff2b2b' stroke-width='9' fill='none' stroke-linecap='square'/%3E%3Ccircle cx='50' cy='17' r='5' fill='%233ae8cf'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="fx fx--scan" aria-hidden="true"></div>
+  <div class="fx fx--noise" aria-hidden="true"></div>
+
+  <!-- live full-screen grid (all sections) -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="fx fx--beam" aria-hidden="true"></div>
+  <div class="fx fx--nodes" aria-hidden="true">
+    <svg viewBox="0 0 220 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g class="nodes__lines" stroke="#3ae8cf" stroke-opacity=".34" stroke-width="1.5">
+        <path d="M28 86 H112 V184 H196"/>
+        <path d="M112 184 V298 H44 V410"/>
+        <path d="M112 184 H62 V64"/>
+        <path d="M196 184 V344 H128"/>
+        <path d="M44 410 H168 V468"/>
+      </g>
+      <g class="nodes__pulse" stroke="#ff2b2b" stroke-width="2" stroke-linecap="square">
+        <path d="M28 86 H112 V184 H196"/>
+        <path d="M112 184 H62 V64"/>
+        <path d="M112 184 V298 H44 V410 H168"/>
+      </g>
+      <g class="nodes__dots">
+        <circle cx="28" cy="86" r="5" fill="#ff2b2b"/>
+        <circle cx="112" cy="184" r="7" fill="#3ae8cf"/>
+        <circle cx="62" cy="64" r="4.5" fill="#f4efe7"/>
+        <circle cx="196" cy="184" r="4.5" fill="#3ae8cf"/>
+        <circle cx="44" cy="298" r="4" fill="#ff2b2b"/>
+        <circle cx="44" cy="410" r="5" fill="#3ae8cf"/>
+        <circle cx="128" cy="344" r="4" fill="#f4efe7"/>
+        <circle cx="168" cy="468" r="4.5" fill="#ff2b2b"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="site-top" id="siteTop">
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <div class="ticker__group">
+          <span>TELEGRAM BOTS</span><i>◆</i><span>SCRIPTS</span><i>◆</i><span>AUTOMATION</span><i>◆</i><span>WEBSITES</span><i>◆</i><span>SCRAPING</span><i>◆</i><span>TURNKEY BOTS</span><i>◆</i>
+        </div>
+        <div class="ticker__group">
+          <span>TELEGRAM BOTS</span><i>◆</i><span>SCRIPTS</span><i>◆</i><span>AUTOMATION</span><i>◆</i><span>WEBSITES</span><i>◆</i><span>SCRAPING</span><i>◆</i><span>TURNKEY BOTS</span><i>◆</i>
+        </div>
+      </div>
+    </div>
+
+    <header class="nav">
+      <a class="logo" href="#hero" aria-label="Voices — home">VOICES<span class="logo__dot" aria-hidden="true"></span><em>.SYS</em></a>
+
+      <nav class="nav__menu" id="navLinks" aria-label="Main navigation">
+        <a href="#hero"><i>01</i>Home</a>
+        <a href="#about"><i>02</i>About</a>
+        <a href="#projects"><i>03</i>Projects</a>
+        <a href="#music"><i>04</i>Music</a>
+        <a href="#skills"><i>05</i>Skills</a>
+        <a href="#contact"><i>06</i>Contact</a>
+      </nav>
+
+      <div class="nav__side">
+        <div class="lang" aria-label="Site language"><span class="is-current">EN</span><a href="../index.html" hreflang="uk" lang="uk">UA</a><a href="../ru/index.html" hreflang="ru" lang="ru">RU</a></div>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+    <div class="scroll-progress" aria-hidden="true"><i id="scrollProgress"></i></div>
+  </div>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="hero">
+      <div class="hero__vignette" aria-hidden="true"></div>
+
+      <div class="hero__deco hero__deco--left" aria-hidden="true">
+        <div class="tiles">
+          <div class="tiles__stack">
+            <span style="--w:86%"></span>
+            <span style="--w:64%"></span>
+            <span style="--w:78%"></span>
+            <span style="--w:52%"></span>
+            <span class="is-teal" style="--w:70%"></span>
+            <span style="--w:90%"></span>
+            <span style="--w:58%"></span>
+            <span style="--w:74%"></span>
+            <span style="--w:46%"></span>
+          </div>
+          <div class="tiles__codes">
+            <b>A-01</b><b>A-02</b><b>A-03</b><b>A-04</b><b>B-01</b><b>B-02</b><b>B-03</b><b>B-04</b><b>B-05</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__deco hero__deco--right" aria-hidden="true">
+        <svg class="hex-cluster" viewBox="0 0 360 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#070506" stroke-width="7">
+            <g transform="translate(180 76) rotate(6)">
+              <polygon points="0,-58 50,-29 50,29 0,58 -50,29 -50,-29" fill="#ff2b2b"/>
+              <path d="M0 -17 L18 13 H-18 Z" fill="#070506"/>
+            </g>
+            <g transform="translate(104 126) rotate(-9)">
+              <polygon points="0,-58 50,-29 50,29 0,58 -50,29 -50,-29" fill="#ff2b2b"/>
+              <rect x="-18" y="-11" width="36" height="6" fill="#070506"/>
+              <rect x="-18" y="2" width="24" height="6" fill="#070506"/>
+            </g>
+            <g transform="translate(256 130) rotate(9)">
+              <polygon points="0,-58 50,-29 50,29 0,58 -50,29 -50,-29" fill="#3ae8cf"/>
+              <circle r="14" stroke="#070506" stroke-width="6"/>
+            </g>
+            <g transform="translate(76 206) rotate(4)">
+              <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#f4efe7"/>
+              <path d="M-12 -12 L6 0 L-12 12" stroke="#070506" stroke-width="6" fill="none" stroke-linecap="square"/>
+            </g>
+            <g transform="translate(170 198) rotate(-5)">
+              <polygon points="0,-62 54,-31 54,31 0,62 -54,31 -54,-31" fill="#ff2b2b"/>
+              <path d="M0 -15 L16 11 H-16 Z" fill="#070506"/>
+            </g>
+            <g transform="translate(264 216) rotate(-8)">
+              <polygon points="0,-56 48,-28 48,28 0,56 -48,28 -48,-28" fill="#ff2b2b"/>
+              <rect x="-18" y="-11" width="36" height="6" fill="#070506"/>
+              <rect x="-18" y="2" width="24" height="6" fill="#070506"/>
+            </g>
+            <g transform="translate(120 282) rotate(6)">
+              <polygon points="0,-54 47,-27 47,27 0,54 -47,27 -47,-27" fill="#ff2b2b"/>
+              <circle r="13" stroke="#070506" stroke-width="6"/>
+            </g>
+            <g transform="translate(214 306) rotate(-6)">
+              <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#140d0e" stroke="#3ae8cf" stroke-width="2.5"/>
+              <path d="M0 -14 V14 M-14 0 H14" stroke="#3ae8cf" stroke-width="5"/>
+            </g>
+            <g transform="translate(300 292) rotate(10)">
+              <polygon points="0,-46 40,-23 40,23 0,46 -40,23 -40,-23" fill="#f4efe7"/>
+              <circle r="9" fill="#070506"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hero__content">
+        <p class="hero__tag"><span class="dot" aria-hidden="true"></span> SYSTEM ONLINE <b>//</b> VOICES.PORTFOLIO</p>
+        <h1 class="hero__title glitch" data-text="PORTFOLIO">PORTFOLIO</h1>
+        <p class="hero__desc">I build bots, scripts and automation that save time and get results.</p>
+        <div class="hero__actions">
+          <a class="btn btn--red" href="#projects">View projects <span aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href="#music"><span aria-hidden="true">♪</span> Listen to music</a>
+        </div>
+      </div>
+
+      <div class="hero__hud hero__hud--tl" aria-hidden="true">VOICES.OS <span>v2.0</span></div>
+      <div class="hero__hud hero__hud--tr" id="presenceHud" aria-live="polite"><i></i><span id="presenceHudText">SIGNAL: STABLE</span></div>
+      <div class="hero__hud hero__hud--bl" aria-hidden="true"><span id="hudClock">00:00:00</span> // 01 / 06</div>
+      <div class="hero__hud hero__hud--br" aria-hidden="true">SCROLL TO EXPLORE</div>
+
+      <a class="scroll-cue" href="#about" aria-label="Scroll to About section"><span>SCROLL</span><i aria-hidden="true"></i></a>
+    </section>
+
+    <!-- ================= BAND ================= -->
+    <div class="band" aria-hidden="true">
+      <div class="band__track">
+        <div class="band__group">
+          <span>TELEGRAM BOTS</span><b>✦</b><span>SCRIPTS</span><b>✦</b><span>AUTOMATION</span><b>✦</b><span>WEBSITES</span><b>✦</b><span>SCRAPING</span><b>✦</b><span>TURNKEY BOTS</span><b>✦</b>
+        </div>
+        <div class="band__group">
+          <span>TELEGRAM BOTS</span><b>✦</b><span>SCRIPTS</span><b>✦</b><span>AUTOMATION</span><b>✦</b><span>WEBSITES</span><b>✦</b><span>SCRAPING</span><b>✦</b><span>TURNKEY BOTS</span><b>✦</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ABOUT ================= -->
+    <section class="section about" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-head__index" aria-hidden="true">02</span>
+          <div class="section-head__text">
+            <span class="section-tag">// ABOUT ME</span>
+            <h2>Who I am &amp; what I do</h2>
+          </div>
+        </div>
+
+        <div class="about__grid">
+          <div class="about__text reveal">
+            <p class="lead">I build Telegram bots, Python scripts, small websites and analytics tools for client tasks.</p>
+            <p>My main focus is automation: bots for sales, support, scraping, notifications and data collection. I write working code without the fluff.</p>
+            <p>I take on both small tasks (a single bot or script) and full turnkey packages. I work fast, stay practical and deliver a clear result.</p>
+
+            <div class="stats">
+              <div class="stat">
+                <span class="stat__num" data-target="3">3<i>+</i></span>
+                <span class="stat__label">Years in the field</span>
+              </div>
+              <div class="stat">
+                <span class="stat__num" data-target="32">32<i>+</i></span>
+                <span class="stat__label">Projects</span>
+              </div>
+              <div class="stat">
+                <span class="stat__num" data-target="54">54<i>+</i></span>
+                <span class="stat__label">Clients</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel focus reveal">
+            <div class="panel__bar">
+              <span class="panel__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="panel__name">FOCUS.LIST</span>
+              <span class="panel__code">v.2.6</span>
+            </div>
+            <div class="focus__body">
+              <h3>Current focus</h3>
+              <p>Telegram bots, routine automation, analytics scripts and small web solutions for business tasks.</p>
+              <div class="chips">
+                <span>Python</span><span>JavaScript</span><span>HTML/CSS</span><span>Telegram API</span><span>aiogram</span>
+              </div>
+              <div class="meter" aria-hidden="true">
+                <div class="meter__row"><span>WORKLOAD</span><b>82%</b></div>
+                <div class="meter__bar"><i style="--level:82%"></i></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROJECTS ================= -->
+    <section class="section projects" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-head__index" aria-hidden="true">03</span>
+          <div class="section-head__text">
+            <span class="section-tag">// SELECTED WORKS</span>
+            <h2>Featured projects</h2>
+          </div>
+        </div>
+
+        <div class="projects__grid">
+          <article class="project reveal">
+            <a class="project__link" href="#project-p01" aria-label="Open project Music Uploader Bot">
+            <div class="project__screen">
+              <div class="project__art art--1" aria-hidden="true">
+                <svg class="project__deco" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+                  <g fill="#ff2b2b">
+                    <rect x="24" y="146" width="7" height="30" opacity=".55"/>
+                    <rect x="36" y="128" width="7" height="48" opacity=".9"/>
+                    <rect x="48" y="112" width="7" height="64" opacity=".7"/>
+                    <rect x="60" y="138" width="7" height="38" opacity=".5"/>
+                    <rect x="72" y="100" width="7" height="76"/>
+                    <rect x="84" y="122" width="7" height="54" opacity=".65"/>
+                    <rect x="96" y="142" width="7" height="34" opacity=".5"/>
+                    <rect x="108" y="118" width="7" height="58" opacity=".8"/>
+                  </g>
+                  <g fill="#3ae8cf">
+                    <rect x="280" y="132" width="7" height="44" opacity=".8"/>
+                    <rect x="292" y="108" width="7" height="68" opacity=".9"/>
+                    <rect x="304" y="124" width="7" height="52" opacity=".6"/>
+                    <rect x="316" y="96" width="7" height="80" opacity=".85"/>
+                    <rect x="328" y="130" width="7" height="46" opacity=".55"/>
+                    <rect x="340" y="144" width="7" height="32" opacity=".5"/>
+                    <rect x="352" y="116" width="7" height="60" opacity=".75"/>
+                    <rect x="364" y="138" width="7" height="38" opacity=".5"/>
+                  </g>
+                  <line x1="18" y1="178" x2="382" y2="178" stroke="#f4efe7" stroke-opacity=".22"/>
+                </svg>
+              </div>
+              <span class="project__id">P.01</span>
+              <span class="project__label">MUSIC BOT</span>
+              <span class="project__open" aria-hidden="true">OPEN ↗</span>
+              <svg class="project__icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <circle cx="32" cy="32" r="30" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>
+                <path d="M24 40V22.5L42 18V35.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="20.5" cy="40" r="4.5" stroke="currentColor" stroke-width="2"/>
+                <circle cx="38.5" cy="35.5" r="4.5" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="project__info">
+              <span class="project__cat">Telegram · Automation</span>
+              <h3>Music Uploader Bot</h3>
+              <p>Automated YouTube track uploads, metadata detection and publishing to a Telegram music bot. Queue, deduplication, logs.</p>
+              <div class="project__tags"><span>Python</span><span>Telethon</span><span>FFmpeg</span><span>Mutagen</span></div>
+            </div>
+            </a>
+          </article>
+
+          <article class="project reveal">
+            <a class="project__link" href="#project-p02" aria-label="Open project Traffic Simulation Tool">
+            <div class="project__screen">
+              <div class="project__art art--2" aria-hidden="true">
+                <svg class="project__deco" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+                  <rect x="24" y="40" width="130" height="96" rx="6" fill="rgba(58,232,207,.06)" stroke="#3ae8cf" stroke-opacity=".55"/>
+                  <line x1="24" y1="60" x2="154" y2="60" stroke="#3ae8cf" stroke-opacity=".45"/>
+                  <circle cx="36" cy="50" r="3" fill="#ff2b2b"/><circle cx="48" cy="50" r="3" fill="#f4efe7" fill-opacity=".7"/><circle cx="60" cy="50" r="3" fill="#3ae8cf"/>
+                  <rect x="36" y="72" width="54" height="6" fill="#f4efe7" fill-opacity=".25"/>
+                  <rect x="36" y="86" width="86" height="6" fill="#f4efe7" fill-opacity=".16"/>
+                  <rect x="36" y="100" width="68" height="6" fill="#f4efe7" fill-opacity=".16"/>
+                  <rect x="36" y="114" width="38" height="6" fill="#ff2b2b" fill-opacity=".75"/>
+                  <g stroke="#ff2b2b" stroke-opacity=".55" fill="none">
+                    <path d="M236 62 H304 V112 H372"/>
+                    <path d="M236 120 H276 V160 H348"/>
+                    <path d="M304 112 V150"/>
+                  </g>
+                  <g fill="#ff2b2b">
+                    <circle cx="236" cy="62" r="5"/><circle cx="372" cy="112" r="5"/>
+                    <circle cx="236" cy="120" r="5"/><circle cx="348" cy="160" r="5"/>
+                  </g>
+                  <circle cx="304" cy="150" r="4" fill="#3ae8cf"/>
+                </svg>
+              </div>
+              <span class="project__id">P.02</span>
+              <span class="project__label">SELENIUM</span>
+              <span class="project__open" aria-hidden="true">OPEN ↗</span>
+              <svg class="project__icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <rect x="8" y="12" width="48" height="40" rx="4" stroke="currentColor" stroke-width="2"/>
+                <line x1="8" y1="21" x2="56" y2="21" stroke="currentColor" stroke-width="2"/>
+                <circle cx="15" cy="16.5" r="1.4" fill="currentColor"/><circle cx="21" cy="16.5" r="1.4" fill="currentColor"/><circle cx="27" cy="16.5" r="1.4" fill="currentColor"/>
+                <path d="M20 33l6 6-6 6M32 45h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="project__info">
+              <span class="project__cat">Browser automation</span>
+              <h3>Traffic Simulation Tool</h3>
+              <p>Multi-threaded simulation of user behaviour on websites: scrolling, clicks, pauses, proxies and detailed logs.</p>
+              <div class="project__tags"><span>Python</span><span>Selenium</span><span>Loguru</span></div>
+            </div>
+            </a>
+          </article>
+
+          <article class="project reveal">
+            <a class="project__link" href="#project-p03" aria-label="Open project ProFix Appliance Care">
+            <div class="project__screen">
+              <div class="project__art art--3" aria-hidden="true">
+                <svg class="project__deco" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+                  <rect x="24" y="42" width="96" height="64" rx="4" fill="#ff2b2b" fill-opacity=".2" stroke="#ff2b2b" stroke-opacity=".6"/>
+                  <rect x="24" y="118" width="96" height="8" fill="#f4efe7" fill-opacity=".2"/>
+                  <rect x="24" y="134" width="70" height="8" fill="#f4efe7" fill-opacity=".12"/>
+                  <g fill="#f4efe7" fill-opacity=".2">
+                    <rect x="280" y="46" width="96" height="8"/>
+                    <rect x="280" y="62" width="72" height="8"/>
+                    <rect x="280" y="78" width="86" height="8"/>
+                  </g>
+                  <rect x="280" y="102" width="60" height="24" rx="12" fill="#3ae8cf" fill-opacity=".7"/>
+                  <g stroke="#ff2b2b" stroke-opacity=".45">
+                    <line x1="24" y1="166" x2="376" y2="166"/>
+                    <line x1="24" y1="28" x2="24" y2="166"/>
+                    <line x1="376" y1="28" x2="376" y2="166"/>
+                  </g>
+                  <rect x="24" y="24" width="10" height="10" fill="#ff2b2b"/>
+                  <rect x="366" y="24" width="10" height="10" fill="#3ae8cf"/>
+                </svg>
+              </div>
+              <span class="project__id">P.03</span>
+              <span class="project__label">LANDING</span>
+              <span class="project__open" aria-hidden="true">OPEN ↗</span>
+              <svg class="project__icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <rect x="8" y="10" width="48" height="44" rx="4" stroke="currentColor" stroke-width="2"/>
+                <line x1="8" y1="21" x2="56" y2="21" stroke="currentColor" stroke-width="2"/>
+                <rect x="14" y="27" width="16" height="10" rx="1.5" fill="currentColor" fill-opacity=".25"/>
+                <line x1="35" y1="29" x2="50" y2="29" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <line x1="35" y1="35" x2="50" y2="35" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity=".55"/>
+                <line x1="14" y1="45" x2="50" y2="45" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity=".4"/>
+              </svg>
+            </div>
+            <div class="project__info">
+              <span class="project__cat">Landing page · HTML / CSS / JS</span>
+              <h3>ProFix Appliance Care</h3>
+              <p>Responsive landing page for a Miele &amp; Bosch appliance repair service: services, booking and contact flow.</p>
+              <div class="project__tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+            </div>
+            </a>
+          </article>
+
+          <article class="project reveal">
+            <a class="project__link" href="#project-p04" aria-label="Open project Group Bot · Games &amp; Stats">
+            <div class="project__screen">
+              <div class="project__art art--4" aria-hidden="true">
+                <svg class="project__deco" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+                  <rect x="24" y="44" width="112" height="34" rx="12" fill="rgba(58,232,207,.1)" stroke="#3ae8cf" stroke-opacity=".6"/>
+                  <circle cx="46" cy="61" r="2.5" fill="#3ae8cf"/><circle cx="58" cy="61" r="2.5" fill="#3ae8cf"/><circle cx="70" cy="61" r="2.5" fill="#3ae8cf"/>
+                  <rect x="264" y="70" width="112" height="34" rx="12" fill="rgba(255,43,43,.14)" stroke="#ff2b2b" stroke-opacity=".65"/>
+                  <rect x="282" y="82" width="76" height="3" fill="#f4efe7" fill-opacity=".45"/>
+                  <rect x="282" y="91" width="50" height="3" fill="#f4efe7" fill-opacity=".25"/>
+                  <rect x="24" y="120" width="86" height="34" rx="12" fill="rgba(58,232,207,.07)" stroke="#3ae8cf" stroke-opacity=".4"/>
+                  <rect x="38" y="132" width="58" height="3" fill="#f4efe7" fill-opacity=".35"/>
+                  <rect x="38" y="141" width="38" height="3" fill="#f4efe7" fill-opacity=".2"/>
+                  <rect x="288" y="132" width="88" height="34" rx="12" fill="rgba(255,43,43,.08)" stroke="#ff2b2b" stroke-opacity=".4"/>
+                  <rect x="302" y="144" width="58" height="3" fill="#f4efe7" fill-opacity=".3"/>
+                  <rect x="302" y="153" width="36" height="3" fill="#f4efe7" fill-opacity=".18"/>
+                </svg>
+              </div>
+              <span class="project__id">P.04</span>
+              <span class="project__label">GROUP BOT</span>
+              <span class="project__open" aria-hidden="true">OPEN ↗</span>
+              <svg class="project__icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M12 20a4 4 0 014-4h20a4 4 0 014 4v12a4 4 0 01-4 4H22l-6 6v-6a4 4 0 01-4-4V20z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M28 44h16a4 4 0 004-4V30" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity=".55"/>
+                <circle cx="20" cy="24" r="1.6" fill="currentColor"/><circle cx="26" cy="24" r="1.6" fill="currentColor"/><circle cx="32" cy="24" r="1.6" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="project__info">
+              <span class="project__cat">Telegram group bot</span>
+              <h3>Group Bot · Games &amp; Stats</h3>
+              <p>A bot for a Telegram group: mini-games, member stats, activity tracking and a handy menu for admins and users.</p>
+              <div class="project__tags"><span>Python</span><span>aiogram</span><span>SQLite</span></div>
+            </div>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MUSIC ================= -->
+    <section class="section music" id="music">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-head__index" aria-hidden="true">04</span>
+          <div class="section-head__text">
+            <span class="section-tag">// AUDIO SIGNAL</span>
+            <h2>Player</h2>
+          </div>
+        </div>
+
+        <div class="music__grid reveal">
+          <div class="player" id="player">
+            <div class="player__top">
+              <div class="player__media">
+                <div class="screen" id="ytScreen">
+                  <div id="ytPlayer"></div>
+                  <div class="screen__overlay" id="screenOverlay" aria-hidden="true">
+                    <span class="screen__tag">LIVE FEED // YT</span>
+                    <span class="screen__hint">PLAY</span>
+                  </div>
+                </div>
+                <button class="vinyl" id="vinyl" type="button" aria-label="Play or pause" tabindex="-1">
+                  <img id="coverImg" src="../music/covers/01.svg" alt="" width="52" height="52">
+                  <span class="vinyl__hole" aria-hidden="true"></span>
+                </button>
+              </div>
+
+              <div class="player__meta">
+                <span class="player__tag" id="trackTag">SIGNAL // 01</span>
+                <h3 class="player__title" id="trackTitle">—</h3>
+                <p class="player__artist" id="trackArtist">—</p>
+                <div class="player__status">
+                  <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                  <span id="playerStatus">LOADING…</span>
+                  <a class="player__fallback" id="trackFallback" href="#" target="_blank" rel="noopener noreferrer" hidden>OPEN ON YOUTUBE ↗</a>
+                </div>
+              </div>
+
+              <div class="player__controls">
+                <button class="icon-btn" id="prevBtn" type="button" aria-label="Previous track" title="Previous track">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 6h2v12H7zM19 6v12l-9-6z"/></svg>
+                </button>
+                <button class="play-btn" id="playBtn" type="button" aria-label="Play" title="Play / Pause">
+                  <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+                  <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                </button>
+                <button class="icon-btn" id="nextBtn" type="button" aria-label="Next track" title="Next track">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 6h2v12h-2zM5 6v12l9-6z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="lyrics" id="lyrics" aria-label="Song lyrics">
+              <div class="lyrics__line lyrics__line--prev" id="lyricPrev"></div>
+              <div class="lyrics__line lyrics__line--current" id="lyricCurrent"></div>
+              <div class="lyrics__line lyrics__line--next" id="lyricNext"></div>
+            </div>
+
+            <div class="wave-wrap">
+              <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Seek track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00 / 0:00">
+                <div class="wave__bars" id="waveBars" aria-hidden="true"></div>
+                <div class="wave__head" id="waveHead" aria-hidden="true"></div>
+              </div>
+              <div class="player__times">
+                <span id="timeCurrent">0:00</span>
+                <span id="timeDuration">0:00</span>
+              </div>
+            </div>
+
+            <div class="player__bottom">
+              <button class="icon-btn icon-btn--sm" id="shuffleBtn" type="button" aria-label="Shuffle" aria-pressed="false" title="Shuffle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 7h3.5c3.5 0 5.5 10 9 10H20"/>
+                  <path d="M3 17h3.5c1.4 0 2.4-1.1 3.3-2.6"/>
+                  <path d="M14.6 9.4C15.4 8 16.3 7 17.5 7H20"/>
+                  <path d="M17.5 3.5L21 7l-3.5 3.5"/>
+                  <path d="M17.5 13.5L21 17l-3.5 3.5"/>
+                </svg>
+              </button>
+              <button class="icon-btn icon-btn--sm" id="repeatBtn" type="button" aria-label="Repeat" aria-pressed="false" title="Repeat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 2l4 4-4 4"/>
+                  <path d="M3 11V9a4 4 0 014-4h14"/>
+                  <path d="M7 22l-4-4 4-4"/>
+                  <path d="M21 13v2a4 4 0 01-4 4H3"/>
+                </svg>
+                <span class="repeat-badge" id="repeatBadge" hidden>1</span>
+              </button>
+
+              <div class="volume">
+                <button class="icon-btn icon-btn--sm" id="muteBtn" type="button" aria-label="Mute" title="Sound">
+                  <svg class="icon-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>
+                    <path d="M16.5 8.5a5 5 0 010 7"/>
+                    <path d="M19 6a8.5 8.5 0 010 12"/>
+                  </svg>
+                  <svg class="icon-vol-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>
+                    <path d="M17 9l5 6M22 9l-5 6"/>
+                  </svg>
+                </button>
+                <input class="vol-range" id="volume" type="range" min="0" max="100" step="1" value="70" aria-label="Volume">
+                <span class="volume__val" id="volumeVal">70%</span>
+              </div>
+
+              <span class="player__counter" id="trackCounter">01 / 07</span>
+            </div>
+          </div>
+
+          <aside class="playlist">
+            <div class="panel__bar">
+              <span class="panel__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="panel__name">PLAYLIST.LOCAL</span>
+              <span class="panel__code">07 TRACKS</span>
+            </div>
+            <ol class="playlist__list" id="playlist"></ol>
+            <p class="playlist__note">Tracks play through the official YouTube player. Lyrics are pulled from the open LRCLIB database.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SKILLS ================= -->
+    <section class="section skills" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-head__index" aria-hidden="true">05</span>
+          <div class="section-head__text">
+            <span class="section-tag">// SKILLS</span>
+            <h2>What I work with</h2>
+          </div>
+        </div>
+
+        <div class="skills__grid">
+          <div class="skill-card reveal">
+            <h3><i>01</i> Languages &amp; stack</h3>
+            <ul>
+              <li>
+                <div class="skill__row"><span>Python</span><b>85%</b></div>
+                <div class="skill__bar"><i style="--level:85%"></i></div>
+              </li>
+              <li>
+                <div class="skill__row"><span>JavaScript</span><b>70%</b></div>
+                <div class="skill__bar"><i style="--level:70%"></i></div>
+              </li>
+              <li>
+                <div class="skill__row"><span>HTML / CSS</span><b>80%</b></div>
+                <div class="skill__bar"><i style="--level:80%"></i></div>
+              </li>
+              <li>
+                <div class="skill__row"><span>Telegram Bot API</span><b>75%</b></div>
+                <div class="skill__bar"><i style="--level:75%"></i></div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="skill-card reveal">
+            <h3><i>02</i> Tools</h3>
+            <ul>
+              <li>
+                <div class="skill__row"><span>aiogram / telebot</span><b>80%</b></div>
+                <div class="skill__bar"><i style="--level:80%"></i></div>
+              </li>
+              <li>
+                <div class="skill__row"><span>Requests / API</span><b>70%</b></div>
+                <div class="skill__bar"><i style="--level:70%"></i></div>
+              </li>
+              <li>
+                <div class="skill__row"><span>SQLite / JSON</span><b>65%</b></div>
+                <div class="skill__bar"><i style="--level:65%"></i></div>
+              </li>
+              <li>
+                <div class="skill__row"><span>Git basics</span><b>60%</b></div>
+                <div class="skill__bar"><i style="--level:60%"></i></div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="skill-card reveal">
+            <h3><i>03</i> Areas</h3>
+            <div class="chips chips--soft">
+              <span>Telegram bots</span><span>Automation</span><span>Scraping</span>
+              <span>Scripts</span><span>Landing pages</span><span>Analytics</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+    <section class="section contact" id="contact">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-head__index" aria-hidden="true">06</span>
+          <div class="section-head__text">
+            <span class="section-tag">// CONTACT</span>
+            <h2>Let's build something useful</h2>
+          </div>
+        </div>
+
+        <div class="contact__panel reveal">
+          <div class="panel__bar">
+            <span class="panel__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="panel__name">CONTACT.SH</span>
+            <span class="panel__code">ONLINE</span>
+          </div>
+          <div class="contact__body">
+            <p class="contact__prompt"><span aria-hidden="true">›</span> Need a bot, script or small website for your task? Message me — we'll discuss it and get it done.</p>
+            <a class="btn btn--red btn--lg" href="https://t.me/Voices1337" target="_blank" rel="noopener">Message on Telegram <span aria-hidden="true">→</span></a>
+            <div class="socials">
+              <a href="https://github.com/n3ver1ucky1337" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+              <a href="https://t.me/Voices1337" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a>
+            </div>
+
+            <div class="presence" id="presence" aria-label="Social status">
+              <a class="presence__item" id="presenceTg" href="https://t.me/Voices1337" target="_blank" rel="noopener noreferrer" data-state="loading">
+                <span class="presence__icon presence__icon--tg" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 3.4 2.9 10.6c-.9.4-.9 1.6 0 1.9l4.6 1.5 1.7 5.3c.3.8 1.3 1 1.8.3l2.6-2.7 4.5 3.3c.8.6 1.9.2 2.1-.8l3-14.3c.2-1-.7-1.9-1.6-1.7zM8.9 13.5l8.4-5.2-6.3 6.4-.3 3.3-1.1-3.5-.7-1z"/></svg>
+                </span>
+                <span class="presence__info">
+                  <b id="presenceTgUser">@Voices1337</b>
+                  <small></small>
+                </span>
+                <span class="presence__state"><i></i><span>CHECKING…</span></span>
+              </a>
+              <a class="presence__item" id="presenceDc" href="#" data-state="loading">
+                <span class="presence__icon presence__icon--dc" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 5.3A17 17 0 0 0 15.4 4l-.5 1a15.6 15.6 0 0 1 3.6 1.2 13.7 13.7 0 0 0-13 0A15.6 15.6 0 0 1 9.1 5L8.6 4a17 17 0 0 0-4.2 1.3C1.7 9.6 1 13.8 1.3 17.9A17.2 17.2 0 0 0 6.6 20l1.2-1.9c-.7-.3-1.3-.6-1.9-1l.5-.4a12.2 12.2 0 0 0 11.2 0l.5.4c-.6.4-1.2.7-1.9 1l1.2 1.9a17.2 17.2 0 0 0 5.3-2.1c.4-4.8-.7-9-3.1-12.6zM8.7 15.3c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2z"/></svg>
+                </span>
+                <span class="presence__info">
+                  <b id="presenceDcUser">—</b>
+                  <small></small>
+                </span>
+                <span class="presence__state"><i></i><span>CHECKING…</span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="footer__brand">VOICES<span aria-hidden="true">.</span>SYS</span>
+    </div>
+  </footer>
+
+  <script src="../presence/config.js"></script>
+  <script src="../presence/presence.js"></script>
+  <script src="../projects/data.js"></script>
+  <script src="../projects/projects.js"></script>
+  <script src="../script.js"></script>
+  <script src="../music/tracks.js"></script>
+  <script src="../music/player.js"></script>
+  <script async src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

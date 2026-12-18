@@ -11,7 +11,8 @@
   var data = window.PORTFOLIO_PROJECTS;
   if (!data || !data.items) return;
 
-  var LANG = (document.documentElement.lang || 'uk').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'uk';
+  var rawLang = (document.documentElement.lang || 'uk').toLowerCase();
+  var LANG = rawLang.indexOf('ru') === 0 ? 'ru' : rawLang.indexOf('en') === 0 ? 'en' : 'uk';
   var I18N = {
     uk: {
       how: 'ЯК ЦЕ ПРАЦЮЄ',
@@ -24,6 +25,12 @@
       close: 'Закрыть проект',
       prev: 'ПРЕДЫДУЩИЙ',
       next: 'СЛЕДУЮЩИЙ'
+    },
+    en: {
+      how: 'HOW IT WORKS',
+      close: 'Close project',
+      prev: 'PREVIOUS',
+      next: 'NEXT'
     }
   };
   var T = I18N[LANG];
@@ -156,18 +163,20 @@
     M.summary.textContent = item.summary[LANG] || item.summary.uk;
     M.tags.innerHTML = (item.stack || []).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('');
     M.facts.innerHTML = (item.facts || []).map(function (f) {
-      return '<div class="pmodal__fact"><span>' + esc(f.k[LANG] || f.k.uk) + '</span><b>' + esc(f.v) + '</b></div>';
+      var val = typeof f.v === 'string' ? f.v : (f.v[LANG] || f.v.uk || '');
+      return '<div class="pmodal__fact"><span>' + esc(f.k[LANG] || f.k.uk) + '</span><b>' + esc(val) + '</b></div>';
     }).join('');
     M.steps.innerHTML = ((item.steps[LANG] || item.steps.uk) || []).map(function (st) {
       return '<li><h4>' + esc(st.t) + '</h4><p>' + esc(st.d) + '</p></li>';
     }).join('');
     M.code.innerHTML = (item.snippets || []).map(function (sn) {
+      var code = (LANG === 'en' && sn.codeEn) ? sn.codeEn : sn.code;
       return '<div class="codeblock">' +
         '<div class="codeblock__bar">' +
           '<span class="codeblock__file">' + esc(sn.file) + '</span>' +
           '<span class="codeblock__lang">' + esc(sn.lang) + '</span>' +
         '</div>' +
-        '<pre><code>' + highlight(sn.code, sn.lang) + '</code></pre>' +
+        '<pre><code>' + highlight(code, sn.lang) + '</code></pre>' +
       '</div>';
     }).join('');
 

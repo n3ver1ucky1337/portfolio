@@ -15,7 +15,8 @@
 
   function $(id) { return document.getElementById(id); }
 
-  var LANG = (document.documentElement.lang || 'uk').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'uk';
+  var rawLang = (document.documentElement.lang || 'uk').toLowerCase();
+  var LANG = rawLang.indexOf('ru') === 0 ? 'ru' : rawLang.indexOf('en') === 0 ? 'en' : 'uk';
   var I18N = {
     uk: {
       loading: 'ЗАВАНТАЖЕННЯ…',
@@ -37,7 +38,8 @@
       repeatOff: 'Повтор: вимкнено',
       repeatAll: 'Повтор: весь плейліст',
       repeatOne: 'Повтор: один трек',
-      track: 'Трек'
+      track: 'Трек',
+      soundHint: 'УВІМКНУТИ ЗВУК'
     },
     ru: {
       loading: 'ЗАГРУЗКА…',
@@ -59,7 +61,31 @@
       repeatOff: 'Повтор: выключен',
       repeatAll: 'Повтор: весь плейлист',
       repeatOne: 'Повтор: один трек',
-      track: 'Трек'
+      track: 'Трек',
+      soundHint: 'ВКЛЮЧИТЬ ЗВУК'
+    },
+    en: {
+      loading: 'LOADING…',
+      ready: 'READY',
+      playing: 'PLAYING',
+      paused: 'PAUSED',
+      buffering: 'BUFFERING…',
+      ended: 'ENDED',
+      error: 'TRACK UNAVAILABLE',
+      openYt: 'OPEN ON YOUTUBE ↗',
+      offline: 'NO CONNECTION TO YOUTUBE',
+      lyrLoading: 'LOADING LYRICS…',
+      lyrEmpty: 'LYRICS NOT FOUND',
+      lyrError: 'LYRICS UNAVAILABLE',
+      play: 'Play',
+      pause: 'Pause',
+      muteOn: 'Mute',
+      muteOff: 'Unmute',
+      repeatOff: 'Repeat: off',
+      repeatAll: 'Repeat: all',
+      repeatOne: 'Repeat: one',
+      track: 'Track',
+      soundHint: 'TAP TO ENABLE SOUND'
     }
   };
   var T = I18N[LANG];
@@ -153,6 +179,8 @@
     playedCount: -1,
     lastError: 0,
     clock: { time: 0, at: 0, valid: false },
+    autoplayMuted: false,
+    autoplayTimer: 0,
     yt: null,
     creating: false
   };
@@ -206,10 +234,76 @@
     updateMuteUI();
     if (state.ready && state.yt) {
       try {
-        if (state.muted) state.yt.mute();
+        if (state.muted || state.autoplayMuted) state.yt.mute();
         else { state.yt.unMute(); state.yt.setVolume(state.volume); }
       } catch (e) {}
     }
+  }
+
+  /* ---------------- autoplay + sound hint ---------------- */
+
+  var soundHint = null;
+
+  function ensureSoundHint() {
+    if (soundHint) return soundHint;
+    soundHint = document.createElement('button');
+    soundHint.type = 'button';
+    soundHint.className = 'sound-hint';
+    soundHint.id = 'soundHint';
+    soundHint.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/></svg><span></span>';
+    soundHint.querySelector('span').textContent = T.soundHint;
+    soundHint.setAttribute('aria-label', T.soundHint);
+    soundHint.addEventListener('click', function (e) {
+      e.preventDefault();
+      unmuteAutoplay();
+    });
+    document.body.appendChild(soundHint);
+    return soundHint;
+  }
+
+  function showSoundHint(show) {
+    var el = ensureSoundHint();
+    el.classList.toggle('is-visible', !!show);
+  }
+
+  function unmuteAutoplay() {
+    if (!state.autoplayMuted) return;
+    state.autoplayMuted = false;
+    showSoundHint(false);
+    state.muted = false;
+    applyVolume();
+    if (state.ready && state.yt) {
+      try {
+        var s = state.yt.getPlayerState();
+        if (s !== 1 && s !== 3) state.yt.playVideo();
+      } catch (e) {}
+    }
+  }
+
+  function clearAutoplayTimer() {
+    if (state.autoplayTimer) {
+      window.clearTimeout(state.autoplayTimer);
+      state.autoplayTimer = 0;
+    }
+  }
+
+  // Браузер может заблокировать автозапуск со звуком. Тогда через 1,5 с
+  // пробуем запустить видео без звука и показываем кнопку «Увімкнути звук».
+  function watchAutoplay() {
+    clearAutoplayTimer();
+    state.autoplayTimer = window.setTimeout(function () {
+      state.autoplayTimer = 0;
+      if (!state.ready || !state.yt || state.autoplayMuted) return;
+      var s = -1;
+      try { s = state.yt.getPlayerState(); } catch (e) {}
+      if (s === 1 || s === 3) return;
+      state.autoplayMuted = true;
+      showSoundHint(true);
+      try {
+        state.yt.mute();
+        state.yt.playVideo();
+      } catch (e) {}
+    }, 1500);
   }
 
   function applyModes() {
@@ -373,7 +467,10 @@
         last = re.lastIndex;
       }
       if (!times.length) continue;
-      var txt = line.slice(last).replace(/<[^>]*>/g, '').trim();
+      var txt = line.slice(last)
+        .replace(/<[^>]*>/g, '')
+        .replace(/K\*\*ken/gi, 'Kraken')
+        .trim();
       for (var k = 0; k < times.length; k++) {
         raw.push({ time: Math.max(0, times[k] - offset), text: txt });
       }
@@ -403,7 +500,7 @@
     els.lNext.textContent = '';
     els.lCur.textContent = text;
     els.lCur.classList.add('is-message');
-    els.lCur.classList.remove('swap');
+    els.lCur.classList.remove('swap', 'is-fast');
     setLineTime(els.lPrev, null);
     setLineTime(els.lCur, null);
     setLineTime(els.lNext, null);
@@ -420,6 +517,7 @@
       else hi = mid - 1;
     }
     if (idx !== state.lrcIndex || force) {
+      var oldText = els.lCur.textContent;
       state.lrcIndex = idx;
       els.lCur.classList.remove('is-message');
       var prev = idx > 0 ? lines[idx - 1] : null;
@@ -431,7 +529,12 @@
       setLineTime(els.lPrev, prev);
       setLineTime(els.lCur, cur);
       setLineTime(els.lNext, next);
-      if (!force) {
+      // Короткие строки (быстрый речитатив) показываем сразу целиком,
+      // без торопливой «допечатки» и без резкой смены соседних строк.
+      var curSpan = cur ? Math.max(0.25, cur.end - cur.time) : 0;
+      els.lCur.classList.toggle('is-fast', !!cur && curSpan < 1.35);
+      var sameText = !!cur && oldText === cur.text;
+      if (!force && !sameText) {
         els.lCur.classList.remove('swap');
         void els.lCur.offsetWidth;
         els.lCur.classList.add('swap');
@@ -443,6 +546,10 @@
     }
     var line = lines[idx];
     var span = Math.max(0.25, line.end - line.time);
+    if (span < 1.35) {
+      els.lCur.style.setProperty('--fill', '100%');
+      return;
+    }
     var p = Math.min(1, Math.max(0, (t - line.time) / span));
     els.lCur.style.setProperty('--fill', (p * 100).toFixed(1) + '%');
   }
@@ -533,6 +640,7 @@
 
     state.current = 0;
     state.duration = tr.duration || 0;
+    clearAutoplayTimer();
     state.dragging = false;
     state.seekPreview = null;
     state.playedCount = -1;
@@ -572,6 +680,10 @@
   /* ---------------- playback controls ---------------- */
 
   function togglePlay() {
+    if (state.autoplayMuted) {
+      unmuteAutoplay();
+      return;
+    }
     if (!state.ready || !state.yt) {
       state.pendingPlay = true;
       setStatus(state.apiFailed ? T.offline : T.loading);
@@ -581,10 +693,12 @@
     try { s = state.yt.getPlayerState(); } catch (e) {}
     if (s === 1 || s === 3) {
       state.pendingPlay = false;
+      clearAutoplayTimer();
       try { state.yt.pauseVideo(); } catch (e) {}
     } else {
       state.pendingPlay = false;
       try { state.yt.playVideo(); } catch (e) {}
+      watchAutoplay();
     }
   }
 
@@ -693,6 +807,7 @@
     if (state.pendingPlay) {
       state.pendingPlay = false;
       try { state.yt.playVideo(); } catch (e) {}
+      watchAutoplay();
     } else if (!state.playing) {
       setStatus(T.ready);
     }
@@ -729,6 +844,9 @@
   function onYTError(e) {
     state.playing = false;
     state.buffering = false;
+    state.autoplayMuted = false;
+    clearAutoplayTimer();
+    showSoundHint(false);
     resetClock();
     state.lastError = e && typeof e.data === 'number' ? e.data : -1;
     setStatus(T.error);
@@ -791,6 +909,10 @@
 
   if (els.mute) {
     els.mute.addEventListener('click', function () {
+      if (state.autoplayMuted) {
+        state.autoplayMuted = false;
+        showSoundHint(false);
+      }
       if (state.volume === 0 && !state.muted) {
         state.volume = 70;
         state.muted = false;
@@ -804,6 +926,10 @@
 
   if (els.volume) {
     els.volume.addEventListener('input', function () {
+      if (state.autoplayMuted) {
+        state.autoplayMuted = false;
+        showSoundHint(false);
+      }
       state.volume = clampInt(parseInt(els.volume.value, 10), 0, 100);
       if (state.volume > 0) state.muted = false;
       save(KEY + 'volume', state.volume);
@@ -900,12 +1026,23 @@
     } catch (e) {}
   }
 
+  // Любое действие пользователя (клик/клавиша) снимает «тихий» автозапуск
+  document.addEventListener('click', function () {
+    if (state.autoplayMuted) unmuteAutoplay();
+  });
+  document.addEventListener('keydown', function () {
+    if (state.autoplayMuted) unmuteAutoplay();
+  });
+
   /* ---------------- init ---------------- */
 
   buildPlaylist();
   applyModes();
   applyVolume();
-  selectTrack(state.index, false);
+  // Всегда стартуем с первого трека (Лирика) и сразу запускаем воспроизведение
+  state.index = 0;
+  selectTrack(0, true);
+  state.pendingPlay = true;
   tick();
 
   window.onYouTubeIframeAPIReady = onApiReady;

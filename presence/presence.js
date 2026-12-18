@@ -11,7 +11,8 @@
   'use strict';
 
   var cfg = window.VOICES_PRESENCE || {};
-  var LANG = (document.documentElement.lang || 'uk').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'uk';
+  var rawLang = (document.documentElement.lang || 'uk').toLowerCase();
+  var LANG = rawLang.indexOf('ru') === 0 ? 'ru' : rawLang.indexOf('en') === 0 ? 'en' : 'uk';
   var I18N = {
     uk: {
       online: 'В МЕРЕЖІ',
@@ -46,6 +47,24 @@
       agoJust: 'только что',
       listening: '♪ СЛУШАЕТ',
       playing: 'ИГРАЕТ',
+      tgShort: 'TG',
+      dcShort: 'DC'
+    },
+    en: {
+      online: 'ONLINE',
+      offline: 'OFFLINE',
+      idle: 'IDLE',
+      dnd: 'DO NOT DISTURB',
+      noData: 'NO DATA',
+      noConn: 'NO CONNECTION',
+      loading: 'CHECKING…',
+      tgActive: 'Telegram Desktop is active',
+      lastSeen: 'last seen',
+      agoMin: 'min ago',
+      agoHour: 'h ago',
+      agoJust: 'just now',
+      listening: '♪ LISTENING TO',
+      playing: 'PLAYING',
       tgShort: 'TG',
       dcShort: 'DC'
     }
