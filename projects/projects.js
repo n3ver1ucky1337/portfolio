@@ -15,18 +15,12 @@
   var I18N = {
     uk: {
       how: 'ЯК ЦЕ ПРАЦЮЄ',
-      copy: 'КОПІЮВАТИ',
-      copied: 'СКОПІЙОВАНО',
-      copyFail: 'НЕ ВДАЛОСЯ',
       close: 'Закрити проєкт',
       prev: 'ПОПЕРЕДНІЙ',
       next: 'НАСТУПНИЙ'
     },
     ru: {
       how: 'КАК ЭТО РАБОТАЕТ',
-      copy: 'КОПИРОВАТЬ',
-      copied: 'СКОПИРОВАНО',
-      copyFail: 'НЕ ПОЛУЧИЛОСЬ',
       close: 'Закрыть проект',
       prev: 'ПРЕДЫДУЩИЙ',
       next: 'СЛЕДУЮЩИЙ'
@@ -79,7 +73,6 @@
   var currentId = null;
   var lastFocus = null;
   var pushedByUs = false;
-  var copyCodes = [];
 
   function projectList() {
     return data.order.map(function (id) { return data.items[id]; }).filter(Boolean);
@@ -145,14 +138,6 @@
       var t = e.target;
       if (!t || !t.closest) return;
       if (t.closest('[data-close]') || t.closest('#pmodalClose')) { closeProject(false); return; }
-      var copyBtn = t.closest('[data-copy]');
-      if (copyBtn) {
-        var block = copyBtn.closest('.codeblock');
-        var all = Array.prototype.slice.call(M.code.querySelectorAll('.codeblock'));
-        var idx = all.indexOf(block);
-        if (idx >= 0 && copyCodes[idx] != null) copyText(copyCodes[idx], copyBtn);
-        return;
-      }
       var nav = t.closest('[data-go]');
       if (nav) openProject(nav.dataset.go, 'replace');
     });
@@ -176,13 +161,11 @@
     M.steps.innerHTML = ((item.steps[LANG] || item.steps.uk) || []).map(function (st) {
       return '<li><h4>' + esc(st.t) + '</h4><p>' + esc(st.d) + '</p></li>';
     }).join('');
-    copyCodes = (item.snippets || []).map(function (sn) { return sn.code; });
-    M.code.innerHTML = (item.snippets || []).map(function (sn, i) {
+    M.code.innerHTML = (item.snippets || []).map(function (sn) {
       return '<div class="codeblock">' +
         '<div class="codeblock__bar">' +
           '<span class="codeblock__file">' + esc(sn.file) + '</span>' +
           '<span class="codeblock__lang">' + esc(sn.lang) + '</span>' +
-          '<button class="codeblock__copy" type="button" data-copy aria-label="' + esc(T.copy) + ' ' + esc(sn.file) + '">' + esc(T.copy) + '</button>' +
         '</div>' +
         '<pre><code>' + highlight(sn.code, sn.lang) + '</code></pre>' +
       '</div>';
@@ -260,38 +243,28 @@
     else closeProject(true);
   }
 
-  /* ---------------- copy ---------------- */
+  /* ---------------- защита кода от копирования ---------------- */
 
-  function fallbackCopy(text) {
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch (e) { return false; }
-  }
-
-  function copyText(text, btn) {
-    function done(ok) {
-      btn.textContent = ok ? T.copied : T.copyFail;
-      btn.classList.toggle('is-done', ok);
-      window.setTimeout(function () {
-        btn.textContent = T.copy;
-        btn.classList.remove('is-done');
-      }, 1600);
+  // Блокируем выделение и копирование (Ctrl+C, контекстное меню) внутри блоков кода
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection && window.getSelection();
+    var node = sel && sel.anchorNode;
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (el && el.closest && el.closest('.codeblock')) {
+      e.preventDefault();
+      if (e.clipboardData) { try { e.clipboardData.setData('text/plain', ''); } catch (err) {} }
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
-    } else {
-      done(fallbackCopy(text));
-    }
-  }
+  });
+  document.addEventListener('cut', function (e) {
+    var sel = window.getSelection && window.getSelection();
+    var node = sel && sel.anchorNode;
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (el && el.closest && el.closest('.codeblock')) e.preventDefault();
+  });
+  document.addEventListener('selectstart', function (e) {
+    var el = e.target && e.target.closest && e.target.closest('.codeblock');
+    if (el) e.preventDefault();
+  });
 
   /* ---------------- keyboard / focus ---------------- */
 
