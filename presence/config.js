@@ -15,7 +15,7 @@
  */
 window.VOICES_PRESENCE = {
   telegramUser: 'Voices1337',
-  discordId: '',
+  discordId: '956849508631863341',
   telegramTopic: 'voices-presence-9c4f1e7a62b84d05',
   telegramMaxAge: 85
 };
