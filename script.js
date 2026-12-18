@@ -101,7 +101,38 @@
     statNums.forEach(runCounter);
   }
 
-  /* ---------------- hero canvas: hex grid + nodes ---------------- */
+  /* ---------------- live HUD: clock + scroll progress ---------------- */
+  var clockEl = document.getElementById('hudClock');
+  if (clockEl) {
+    var pad2 = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var renderClock = function () {
+      var d = new Date();
+      clockEl.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+    };
+    renderClock();
+    window.setInterval(renderClock, 1000);
+  }
+
+  var progressEl = document.getElementById('scrollProgress');
+  if (progressEl) {
+    var progressRaf = null;
+    var renderProgress = function () {
+      progressRaf = null;
+      var doc = document.documentElement;
+      var max = (doc.scrollHeight || 0) - window.innerHeight;
+      var y = window.pageYOffset || doc.scrollTop || 0;
+      var ratio = max > 0 ? Math.max(0, Math.min(1, y / max)) : 0;
+      progressEl.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    };
+    var onScroll = function () {
+      if (progressRaf === null) progressRaf = window.requestAnimationFrame(renderProgress);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    renderProgress();
+  }
+
+  /* ---------------- full-page canvas: hex grid + nodes ---------------- */
   var canvas = document.getElementById('bgCanvas');
   if (!canvas) return;
   var ctx = canvas.getContext('2d');
@@ -115,7 +146,6 @@
   var particles = [];
   var mouse = { x: -9999, y: -9999, active: false };
   var rafId = null;
-  var heroVisible = true;
   var startTime = performance.now();
 
   function hash2(x, y) {
@@ -322,7 +352,7 @@
   function loop(now) {
     rafId = null;
     draw(now);
-    if (!reduceMotion && heroVisible && !document.hidden) {
+    if (!reduceMotion && !document.hidden) {
       rafId = window.requestAnimationFrame(loop);
     }
   }
@@ -339,32 +369,21 @@
     }
   }
 
-  var hero = document.getElementById('hero');
-
-  if (hero) {
-    hero.addEventListener('pointermove', function (e) {
-      var rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-      mouse.active = mouse.x >= 0 && mouse.y >= 0 && mouse.x <= rect.width && mouse.y <= rect.height;
-      if (reduceMotion) draw(performance.now());
-    });
-    hero.addEventListener('pointerleave', function () {
-      mouse.active = false;
-      mouse.x = -9999;
-      mouse.y = -9999;
-      if (reduceMotion) draw(performance.now());
-    });
+  function clearMouse() {
+    mouse.active = false;
+    mouse.x = -9999;
+    mouse.y = -9999;
+    if (reduceMotion) draw(performance.now());
   }
 
-  if ('IntersectionObserver' in window && hero) {
-    var heroIO = new IntersectionObserver(function (entries) {
-      heroVisible = entries[0].isIntersecting;
-      if (heroVisible) start();
-      else stop();
-    }, { threshold: 0.02 });
-    heroIO.observe(hero);
-  }
+  window.addEventListener('pointermove', function (e) {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.active = mouse.x >= 0 && mouse.y >= 0 && mouse.x <= W && mouse.y <= H;
+    if (reduceMotion) draw(performance.now());
+  }, { passive: true });
+  document.addEventListener('mouseleave', clearMouse);
+  window.addEventListener('blur', clearMouse);
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) stop();

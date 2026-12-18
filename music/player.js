@@ -64,6 +64,12 @@
   };
   var T = I18N[LANG];
 
+  // Слова подсвечиваются с небольшим опережением: YouTube отдаёт время
+  // воспроизведения с задержкой, поэтому без этого подсветка чуть отстаёт от звука.
+  // Точную подстройку для конкретного трека можно задать через syncOffset в tracks.js
+  // (плюс — слова раньше, минус — позже).
+  var LYRIC_LEAD = 0.3;
+
   var els = {
     yt: $('ytPlayer'),
     screenOverlay: $('screenOverlay'),
@@ -146,9 +152,14 @@
     waveCount: 0,
     playedCount: -1,
     lastError: 0,
+    clock: { time: 0, at: 0, valid: false },
     yt: null,
     creating: false
   };
+
+  function resetClock() {
+    state.clock.valid = false;
+  }
 
   /* ---------------- status / play UI ---------------- */
 
@@ -346,6 +357,7 @@
 
   /* ---------------- lyrics (LRC) ---------------- */
 
+  // offset — на сколько секунд показать слова РАНЬШЕ (плюс — раньше, минус — позже)
   function parseLRC(text, offset) {
     offset = offset || 0;
     if (!text) return [];
@@ -363,7 +375,7 @@
       if (!times.length) continue;
       var txt = line.slice(last).replace(/<[^>]*>/g, '').trim();
       for (var k = 0; k < times.length; k++) {
-        raw.push({ time: Math.max(0, times[k] + offset), text: txt });
+        raw.push({ time: Math.max(0, times[k] - offset), text: txt });
       }
     }
     raw.sort(function (a, b) { return a.time - b.time; });
@@ -440,8 +452,10 @@
     state.lrc = [];
     setLyricMessage(T.lyrLoading);
 
+    var shift = (track.syncOffset || 0) + LYRIC_LEAD;
+
     if (track.lrc) {
-      var inline = parseLRC(track.lrc, track.syncOffset || 0);
+      var inline = parseLRC(track.lrc, shift);
       if (inline.length) { applyLyrics(inline); return; }
     }
     if (!track.lrclib) {
@@ -453,7 +467,7 @@
     var cacheKey = KEY + 'lrc_' + track.lrclib;
     var cached = load(cacheKey, null);
     if (cached) {
-      var parsed = parseLRC(cached, track.syncOffset || 0);
+      var parsed = parseLRC(cached, shift);
       if (parsed.length) { applyLyrics(parsed); return; }
     }
 
@@ -471,7 +485,7 @@
           return;
         }
         save(cacheKey, synced);
-        var parsed2 = parseLRC(synced, track.syncOffset || 0);
+        var parsed2 = parseLRC(synced, shift);
         if (token !== state.lyricToken) return;
         if (!parsed2.length) {
           state.lyricStatus = 'empty';
@@ -627,6 +641,7 @@
     if (!dur) return;
     sec = Math.max(0, Math.min(dur - 0.05, sec));
     state.current = sec;
+    resetClock();
     if (state.ready && state.yt) {
       try { state.yt.seekTo(sec, true); } catch (e) {}
     }
@@ -686,6 +701,7 @@
 
   function onYTState(e) {
     var s = e && typeof e.data === 'number' ? e.data : -1;
+    resetClock();
     if (s === 1) {
       state.playing = true;
       state.buffering = false;
@@ -713,6 +729,7 @@
   function onYTError(e) {
     state.playing = false;
     state.buffering = false;
+    resetClock();
     state.lastError = e && typeof e.data === 'number' ? e.data : -1;
     setStatus(T.error);
     showFallback(true);
@@ -724,13 +741,37 @@
   function tick() {
     window.requestAnimationFrame(tick);
     if (!state.ready || !state.yt) return;
-    var t = 0, dur = 0;
+    var now = (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+    var reported = 0, dur = 0;
     try {
-      t = state.yt.getCurrentTime() || 0;
+      reported = state.yt.getCurrentTime() || 0;
       dur = state.yt.getDuration() || 0;
     } catch (e) { return; }
     if (dur > 0 && isFinite(dur)) state.duration = dur;
     dur = state.duration || tracks[state.index].duration || 0;
+
+    // Плавные часы: между обновлениями времени от YouTube дорисовываем время сами
+    // и мягко подтягиваемся к значению плеера — караоке-подсветка идёт без рывков.
+    var t;
+    if (state.playing && !state.dragging && !state.buffering) {
+      var c = state.clock;
+      if (!c.valid) {
+        c.time = reported;
+        c.at = now;
+        c.valid = true;
+      } else {
+        var predicted = c.time + (now - c.at) / 1000;
+        var diff = reported - predicted;
+        if (Math.abs(diff) > 0.9) c.time = reported; // перемотка / буферизация
+        else c.time = predicted + diff * 0.1;
+        c.at = now;
+      }
+      t = c.time;
+    } else {
+      state.clock.valid = false;
+      t = reported;
+    }
+
     if (state.dragging && state.seekPreview !== null) {
       t = state.seekPreview * dur;
     } else {
