@@ -434,11 +434,11 @@
           <div class="player" id="player">
             <div class="player__top">
               <div class="player__media">
-                <div class="screen" id="ytScreen">
-                  <div id="ytPlayer"></div>
+                <div class="screen" id="playerScreen">
+                  <img class="screen__bg" id="screenBg" src="../music/covers/01.svg" alt="" aria-hidden="true">
+                  <img class="screen__art" id="screenArt" src="../music/covers/01.svg" alt="">
                   <div class="screen__overlay" id="screenOverlay" aria-hidden="true">
-                    <span class="screen__tag">LIVE FEED // YT</span>
-                    <span class="screen__hint">PLAY</span>
+                    <span class="screen__tag">LOCAL FEED // MP3</span>
                   </div>
                 </div>
                 <button class="vinyl" id="vinyl" type="button" aria-label="Воспроизвести или поставить на паузу" tabindex="-1">
@@ -454,7 +454,7 @@
                 <div class="player__status">
                   <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                   <span id="playerStatus">ЗАГРУЗКА…</span>
-                  <a class="player__fallback" id="trackFallback" href="#" target="_blank" rel="noopener noreferrer" hidden>ОТКРЫТЬ НА YOUTUBE ↗</a>
+                  <a class="player__fallback" id="trackFallback" href="#" target="_blank" rel="noopener noreferrer" hidden>ОТКРЫТЬ АУДИОФАЙЛ ↗</a>
                 </div>
               </div>
 
@@ -536,7 +536,7 @@
               <span class="panel__code">07 TRACKS</span>
             </div>
             <ol class="playlist__list" id="playlist"></ol>
-            <p class="playlist__note">Треки играют через официальный YouTube-плеер. Слова подтягиваются из открытой базы LRCLIB.</p>
+            <p class="playlist__note">Треки играют из локального аудио на сайте — без рекламы и встроенных плееров. Слова подтягиваются из открытой базы LRCLIB.</p>
           </aside>
         </div>
       </div>
@@ -675,6 +675,5 @@
   <script src="../script.js"></script>
   <script src="../music/tracks.js"></script>
   <script src="../music/player.js"></script>
-  <script async src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>

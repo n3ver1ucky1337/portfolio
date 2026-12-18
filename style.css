@@ -678,12 +678,32 @@ main, .footer { position: relative; z-index: 2; }
   overflow: hidden;
   box-shadow: 0 0 0 5px rgba(255, 43, 43, 0.06), 0 18px 42px rgba(0, 0, 0, 0.55);
 }
-.screen iframe, #ytPlayer iframe, #ytPlayer {
-  position: absolute;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-  border: 0;
+.screen__bg, .screen__art { position: absolute; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.screen__bg {
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  object-fit: cover;
+  filter: blur(22px) brightness(0.48) saturate(1.4);
+  opacity: 0.92;
+  transform: scale(1.05);
+}
+.screen__art {
+  top: 46%;
+  left: 50%;
+  width: 92px;
+  height: 92px;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  border-radius: 6px;
+  border: 1px solid rgba(244, 239, 231, 0.28);
+  background: #0b0708;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(7, 5, 6, 0.35);
+}
+.screen.is-playing .screen__art { animation: screenArt 3.2s ease-in-out infinite alternate; }
+@keyframes screenArt {
+  from { transform: translate(-50%, -50%) scale(1); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(7, 5, 6, 0.35); }
+  to { transform: translate(-50%, -50%) scale(1.035); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(58, 232, 207, 0.26), 0 0 0 6px rgba(7, 5, 6, 0.35); }
 }
 .screen__overlay {
   position: absolute;
@@ -710,7 +730,6 @@ main, .footer { position: relative; z-index: 2; }
 .screen__overlay::before { top: 7px; left: 7px; border-right: 0; border-bottom: 0; }
 .screen__overlay::after { top: 7px; right: 7px; border-left: 0; border-bottom: 0; border-color: var(--red); }
 .screen__tag { font-family: var(--mono); font-size: 8.5px; font-weight: 500; letter-spacing: 0.16em; color: var(--cream); background: rgba(7, 5, 6, 0.62); padding: 3px 7px; border: 1px solid rgba(244, 239, 231, 0.16); }
-.screen__hint { font-family: var(--mono); font-size: 8.5px; font-weight: 700; letter-spacing: 0.16em; color: #0a0505; background: var(--teal); padding: 3px 7px; }
 
 .vinyl {
   position: absolute;
@@ -1393,6 +1412,7 @@ body.is-locked { overflow: hidden; }
   .reveal { opacity: 1; transform: none; }
   .glitch::before, .glitch::after { display: none; }
   .vinyl { animation: none; }
+  .screen.is-playing .screen__art { animation: none; }
   .fx--beam, .nodes__pulse { display: none; }
   .tiles__stack span { animation: none; }
 }

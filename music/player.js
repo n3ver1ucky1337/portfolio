@@ -1,7 +1,8 @@
 /*
  * VOICES // MUSIC PLAYER
  * ------------------------------------------------------------
- * Відтворення: офіційний YouTube IFrame Player (без завантаження аудіо на сайт).
+ * Відтворення: локальні mp3-файли сайту (music/audio/) через HTML5 <audio> —
+ * без YouTube-вбудовувань, реклами та сторонніх плеєрів.
  * Слова: LRCLIB (lrclib.net) — синхронізований LRC, кешується в localStorage.
  * Керування: play/pause, перемотка (waveform + клавіатура), гучність, mute,
  *            попередній/наступний трек, shuffle, repeat (off → all → one).
@@ -26,8 +27,7 @@
       buffering: 'БУФЕРИЗАЦІЯ…',
       ended: 'ЗАВЕРШЕНО',
       error: 'ТРЕК НЕДОСТУПНИЙ',
-      openYt: 'ВІДКРИТИ НА YOUTUBE ↗',
-      offline: 'НЕМАЄ ЗВ\'ЯЗКУ З YOUTUBE',
+      openAudio: 'ВІДКРИТИ АУДІОФАЙЛ ↗',
       lyrLoading: 'ЗАВАНТАЖЕННЯ СЛІВ…',
       lyrEmpty: 'СЛОВА НЕ ЗНАЙДЕНО',
       lyrError: 'СЛОВА НЕДОСТУПНІ',
@@ -49,8 +49,7 @@
       buffering: 'БУФЕРИЗАЦИЯ…',
       ended: 'ЗАВЕРШЕНО',
       error: 'ТРЕК НЕДОСТУПЕН',
-      openYt: 'ОТКРЫТЬ НА YOUTUBE ↗',
-      offline: 'НЕТ СВЯЗИ С YOUTUBE',
+      openAudio: 'ОТКРЫТЬ АУДИОФАЙЛ ↗',
       lyrLoading: 'ЗАГРУЗКА СЛОВ…',
       lyrEmpty: 'СЛОВА НЕ НАЙДЕНЫ',
       lyrError: 'СЛОВА НЕДОСТУПНЫ',
@@ -72,8 +71,7 @@
       buffering: 'BUFFERING…',
       ended: 'ENDED',
       error: 'TRACK UNAVAILABLE',
-      openYt: 'OPEN ON YOUTUBE ↗',
-      offline: 'NO CONNECTION TO YOUTUBE',
+      openAudio: 'OPEN AUDIO FILE ↗',
       lyrLoading: 'LOADING LYRICS…',
       lyrEmpty: 'LYRICS NOT FOUND',
       lyrError: 'LYRICS UNAVAILABLE',
@@ -90,14 +88,16 @@
   };
   var T = I18N[LANG];
 
-  // Слова подсвечиваются с небольшим опережением: YouTube отдаёт время
-  // воспроизведения с задержкой, поэтому без этого подсветка чуть отстаёт от звука.
-  // Точную подстройку для конкретного трека можно задать через syncOffset в tracks.js
-  // (плюс — слова раньше, минус — позже).
+  // Слова подсвечиваются с небольшим опережением, чтобы караоке не отставало
+  // от звука (декодер и вывод звуку додають кілька десятих секунди).
+  // Точну подстройку для конкретного трека можна задати через syncOffset в tracks.js
+  // (плюс — слова раніше, минус — позже).
   var LYRIC_LEAD = 0.3;
 
   var els = {
-    yt: $('ytPlayer'),
+    screen: $('playerScreen'),
+    screenBg: $('screenBg'),
+    screenArt: $('screenArt'),
     screenOverlay: $('screenOverlay'),
     cover: $('coverImg'),
     vinyl: $('vinyl'),
@@ -128,6 +128,13 @@
     counter: $('trackCounter'),
     playlist: $('playlist')
   };
+
+  // Один HTML5-аудіоелемент на весь плеєр: джерело змінюється при перемиканні треку.
+  var audio = new Audio();
+  audio.id = 'playerAudio';
+  audio.preload = 'auto';
+  audio.hidden = true;
+  root.appendChild(audio);
 
   var KEY = 'voices_player_';
 
@@ -161,13 +168,13 @@
     shuffle: load(KEY + 'shuffle', '0') === '1',
     repeat: storedRepeat,
     muted: false,
-    ready: false,
-    apiFailed: false,
-    pendingPlay: false,
     playing: false,
     buffering: false,
+    ended: false,
+    error: false,
     current: 0,
     duration: 0,
+    pendingSeek: null,
     seekPreview: null,
     dragging: false,
     lrc: [],
@@ -177,12 +184,9 @@
     waveBars: [],
     waveCount: 0,
     playedCount: -1,
-    lastError: 0,
     clock: { time: 0, at: 0, valid: false },
     autoplayMuted: false,
-    autoplayTimer: 0,
-    yt: null,
-    creating: false
+    autoplayBlocked: false
   };
 
   function resetClock() {
@@ -199,8 +203,8 @@
     if (!els.fallback) return;
     if (show) {
       var tr = tracks[state.index];
-      els.fallback.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(tr.youtube);
-      els.fallback.textContent = T.openYt;
+      els.fallback.href = tr.audio || '#';
+      els.fallback.textContent = T.openAudio;
       els.fallback.hidden = false;
     } else {
       els.fallback.hidden = true;
@@ -215,7 +219,11 @@
       els.play.setAttribute('aria-label', active ? T.pause : T.play);
     }
     if (els.vinyl) els.vinyl.classList.toggle('is-spinning', active);
+    if (els.screen) els.screen.classList.toggle('is-playing', active);
     if (els.eq) els.eq.classList.toggle('is-on', state.playing);
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused'; } catch (e) {}
+    }
   }
 
   function updateMuteUI() {
@@ -232,12 +240,8 @@
       els.volume.style.setProperty('--val', state.volume + '%');
     }
     updateMuteUI();
-    if (state.ready && state.yt) {
-      try {
-        if (state.muted || state.autoplayMuted) state.yt.mute();
-        else { state.yt.unMute(); state.yt.setVolume(state.volume); }
-      } catch (e) {}
-    }
+    audio.volume = Math.max(0, Math.min(1, state.volume / 100));
+    audio.muted = state.muted || state.autoplayMuted;
   }
 
   /* ---------------- autoplay + sound hint ---------------- */
@@ -266,44 +270,56 @@
     el.classList.toggle('is-visible', !!show);
   }
 
+  // Браузер может заблокировать автозапуск со звуком. Тогда запускаем трек
+  // без звука (чтобы плеєр і караоке йшли далі) і показуємо кнопку
+  // «Увімкнути звук»: будь-який клік чи клавіша повертають звук.
   function unmuteAutoplay() {
-    if (!state.autoplayMuted) return;
+    if (!state.autoplayMuted && !state.autoplayBlocked) return;
     state.autoplayMuted = false;
+    state.autoplayBlocked = false;
     showSoundHint(false);
     state.muted = false;
     applyVolume();
-    if (state.ready && state.yt) {
-      try {
-        var s = state.yt.getPlayerState();
-        if (s !== 1 && s !== 3) state.yt.playVideo();
-      } catch (e) {}
-    }
+    if (state.playing) return;
+    requestPlay();
   }
 
-  function clearAutoplayTimer() {
-    if (state.autoplayTimer) {
-      window.clearTimeout(state.autoplayTimer);
-      state.autoplayTimer = 0;
+  function onPlayRejected(err) {
+    if (err && err.name === 'AbortError') return;
+    if (err && err.name === 'NotAllowedError') {
+      if (!state.muted && state.volume > 0 && !state.autoplayMuted) {
+        state.autoplayMuted = true;
+        applyVolume();
+        showSoundHint(true);
+        var p;
+        try { p = audio.play(); } catch (e) { p = null; }
+        if (p && typeof p.then === 'function') {
+          p.then(null, function (err2) {
+            if (err2 && err2.name === 'NotAllowedError' && state.autoplayMuted) {
+              state.autoplayMuted = false;
+              state.autoplayBlocked = true;
+              applyVolume();
+              showSoundHint(true);
+              setStatus(T.ready);
+              updatePlayUI();
+            }
+          });
+        }
+      } else {
+        state.autoplayBlocked = true;
+        showSoundHint(true);
+      }
+      return;
     }
+    if (err && err.name === 'NotSupportedError') onAudioError();
   }
 
-  // Браузер может заблокировать автозапуск со звуком. Тогда через 1,5 с
-  // пробуем запустить видео без звука и показываем кнопку «Увімкнути звук».
-  function watchAutoplay() {
-    clearAutoplayTimer();
-    state.autoplayTimer = window.setTimeout(function () {
-      state.autoplayTimer = 0;
-      if (!state.ready || !state.yt || state.autoplayMuted) return;
-      var s = -1;
-      try { s = state.yt.getPlayerState(); } catch (e) {}
-      if (s === 1 || s === 3) return;
-      state.autoplayMuted = true;
-      showSoundHint(true);
-      try {
-        state.yt.mute();
-        state.yt.playVideo();
-      } catch (e) {}
-    }, 1500);
+  function requestPlay() {
+    if (state.error) return;
+    if (!audio.paused && !audio.ended) return;
+    var p;
+    try { p = audio.play(); } catch (e) { onPlayRejected(e); return; }
+    if (p && typeof p.then === 'function') p.then(null, onPlayRejected);
   }
 
   function applyModes() {
@@ -399,7 +415,7 @@
   }
 
   function buildWave(track, idx) {
-    var seed = hashSeed((track.youtube || track.title || 'track') + '::' + idx);
+    var seed = hashSeed((track.audio || track.title || 'track') + '::' + idx);
     function rnd() {
       seed += 0x6D2B79F5;
       var t = seed;
@@ -612,9 +628,7 @@
     state.lrc = lines;
     state.lrcIndex = -2;
     state.lyricStatus = 'ready';
-    var dur = state.duration || 0;
-    var t = state.current || 0;
-    renderLyrics(t, true);
+    renderLyrics(state.current || 0, true);
   }
 
   /* ---------------- media session ---------------- */
@@ -640,11 +654,18 @@
 
     state.current = 0;
     state.duration = tr.duration || 0;
-    clearAutoplayTimer();
+    state.pendingSeek = null;
     state.dragging = false;
     state.seekPreview = null;
     state.playedCount = -1;
-    state.lastError = 0;
+    state.ended = false;
+    state.error = false;
+    state.playing = false;
+    state.buffering = false;
+    state.clock.valid = false;
+    state.autoplayMuted = false;
+    state.autoplayBlocked = false;
+    showSoundHint(false);
     showFallback(false);
 
     els.title.textContent = tr.title;
@@ -653,6 +674,9 @@
     els.counter.textContent = pad2(state.index + 1) + ' / ' + pad2(tracks.length);
     els.cover.src = tr.cover;
     els.cover.alt = tr.title + ' — ' + tr.artist;
+    if (els.screenBg) els.screenBg.src = tr.cover;
+    if (els.screenArt) els.screenArt.src = tr.cover;
+    if (els.screenArt) els.screenArt.alt = tr.title + ' — ' + tr.artist;
     highlightPlaylist();
 
     buildWave(tr, state.index);
@@ -662,43 +686,25 @@
     loadLyrics(tr, state.lyricToken);
     updateMediaSession(tr);
 
-    if (state.ready && state.yt) {
-      state.playing = false;
-      state.buffering = !!autoplay;
-      updatePlayUI();
-      setStatus(autoplay ? T.buffering : T.ready);
-      try {
-        if (autoplay) state.yt.loadVideoById(tr.youtube);
-        else state.yt.cueVideoById(tr.youtube);
-      } catch (e) {}
-    } else {
-      setStatus(T.loading);
-      if (autoplay) state.pendingPlay = true;
-    }
+    try { audio.pause(); } catch (e) {}
+    audio.src = tr.audio;
+    try { audio.load(); } catch (e) {}
+    applyVolume();
+    setStatus(autoplay ? T.loading : T.ready);
+    updatePlayUI();
+    if (autoplay) requestPlay();
   }
 
   /* ---------------- playback controls ---------------- */
 
   function togglePlay() {
-    if (state.autoplayMuted) {
+    if (state.autoplayMuted || state.autoplayBlocked) {
       unmuteAutoplay();
       return;
     }
-    if (!state.ready || !state.yt) {
-      state.pendingPlay = true;
-      setStatus(state.apiFailed ? T.offline : T.loading);
-      return;
-    }
-    var s = 0;
-    try { s = state.yt.getPlayerState(); } catch (e) {}
-    if (s === 1 || s === 3) {
-      state.pendingPlay = false;
-      clearAutoplayTimer();
-      try { state.yt.pauseVideo(); } catch (e) {}
-    } else {
-      state.pendingPlay = false;
-      try { state.yt.playVideo(); } catch (e) {}
-      watchAutoplay();
+    if (audio.paused || audio.ended) requestPlay();
+    else {
+      try { audio.pause(); } catch (e) {}
     }
   }
 
@@ -715,24 +721,21 @@
 
   function nextTrack() {
     var ni = nextIndex(false);
-    if (ni >= 0) selectTrack(ni, true);
+    selectTrack(ni, true);
   }
 
   function prevTrack() {
-    if (state.ready && state.yt) {
-      var t = 0;
-      try { t = state.yt.getCurrentTime() || 0; } catch (e) {}
-      if (t > 3) { seekToTime(0); return; }
-    }
+    if ((audio.currentTime || 0) > 3) { seekToTime(0); return; }
     selectTrack(state.index - 1, true);
   }
 
   function handleEnded() {
-    if (!state.ready || !state.yt) return;
     if (state.repeat === 'one') {
+      state.ended = false;
       state.playing = true;
+      try { audio.currentTime = 0; } catch (e) {}
+      requestPlay();
       updatePlayUI();
-      try { state.yt.seekTo(0, true); state.yt.playVideo(); } catch (e) {}
       return;
     }
     var ni = nextIndex(true);
@@ -741,7 +744,7 @@
       state.buffering = false;
       setStatus(T.ended);
       updatePlayUI();
-      try { state.yt.seekTo(0, true); state.yt.pauseVideo(); } catch (e) {}
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
       state.current = 0;
       renderWave(0, state.duration);
       renderLyrics(0, true);
@@ -755,121 +758,113 @@
     if (!dur) return;
     sec = Math.max(0, Math.min(dur - 0.05, sec));
     state.current = sec;
+    state.ended = false;
     resetClock();
-    if (state.ready && state.yt) {
-      try { state.yt.seekTo(sec, true); } catch (e) {}
+    if (!audio.error && audio.readyState >= 1) {
+      try { audio.currentTime = sec; } catch (e) {}
+    } else {
+      state.pendingSeek = sec;
     }
     renderWave(sec, dur);
     renderLyrics(sec);
   }
 
-  /* ---------------- YouTube player ---------------- */
+  /* ---------------- audio events ---------------- */
 
-  function onApiReady() {
-    if (state.yt || state.creating || !els.yt || !window.YT || !window.YT.Player) return;
-    state.creating = true;
-    var vars = {
-      autoplay: 0,
-      controls: 0,
-      rel: 0,
-      modestbranding: 1,
-      playsinline: 1,
-      disablekb: 1,
-      fs: 0,
-      iv_load_policy: 3,
-      enablejsapi: 1
-    };
-    if (location.protocol === 'http:' || location.protocol === 'https:') vars.origin = location.origin;
-    try {
-      state.yt = new window.YT.Player('ytPlayer', {
-        width: '288',
-        height: '162',
-        videoId: tracks[state.index].youtube,
-        playerVars: vars,
-        events: {
-          onReady: onYTReady,
-          onStateChange: onYTState,
-          onError: onYTError
-        }
-      });
-    } catch (e) {
-      state.creating = false;
-      state.apiFailed = true;
-      setStatus(T.offline);
-    }
-  }
-
-  function onYTReady() {
-    state.ready = true;
-    state.creating = false;
-    state.apiFailed = false;
-    applyVolume();
-    if (state.pendingPlay) {
-      state.pendingPlay = false;
-      try { state.yt.playVideo(); } catch (e) {}
-      watchAutoplay();
-    } else if (!state.playing) {
-      setStatus(T.ready);
-    }
+  function onAudioPlay() {
+    state.ended = false;
+    state.playing = true;
+    state.buffering = false;
+    setStatus(T.playing);
     updatePlayUI();
   }
 
-  function onYTState(e) {
-    var s = e && typeof e.data === 'number' ? e.data : -1;
-    resetClock();
-    if (s === 1) {
-      state.playing = true;
-      state.buffering = false;
-      setStatus(T.playing);
-      updatePlayUI();
-    } else if (s === 2) {
-      state.playing = false;
-      state.buffering = false;
-      setStatus(T.paused);
-      updatePlayUI();
-    } else if (s === 3) {
-      state.buffering = true;
-      setStatus(T.buffering);
-      updatePlayUI();
-    } else if (s === 5) {
-      if (!state.playing) { state.buffering = false; setStatus(T.ready); updatePlayUI(); }
-    } else if (s === 0) {
-      state.playing = false;
-      state.buffering = false;
-      updatePlayUI();
-      handleEnded();
-    }
+  function onAudioPlaying() {
+    state.ended = false;
+    state.playing = true;
+    state.buffering = false;
+    setStatus(T.playing);
+    updatePlayUI();
   }
 
-  function onYTError(e) {
+  function onAudioPause() {
+    if (!audio.paused) return; // застаріла подія від попереднього треку
+    state.playing = false;
+    state.buffering = false;
+    if (!state.ended && !state.error) setStatus(T.paused);
+    updatePlayUI();
+  }
+
+  function onAudioEnded() {
+    state.playing = false;
+    state.buffering = false;
+    state.ended = true;
+    updatePlayUI();
+    handleEnded();
+  }
+
+  function onAudioError() {
+    if (!audio.src) return;
+    state.error = true;
+    state.ended = false;
     state.playing = false;
     state.buffering = false;
     state.autoplayMuted = false;
-    clearAutoplayTimer();
+    state.autoplayBlocked = false;
     showSoundHint(false);
+    applyVolume();
     resetClock();
-    state.lastError = e && typeof e.data === 'number' ? e.data : -1;
     setStatus(T.error);
     showFallback(true);
     updatePlayUI();
   }
 
+  function syncDuration() {
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      state.duration = audio.duration;
+    }
+  }
+
+  audio.addEventListener('loadedmetadata', function () {
+    syncDuration();
+    if (state.pendingSeek !== null) {
+      var s = state.pendingSeek;
+      state.pendingSeek = null;
+      try { audio.currentTime = s; } catch (e) {}
+    }
+  });
+  audio.addEventListener('durationchange', syncDuration);
+  audio.addEventListener('play', onAudioPlay);
+  audio.addEventListener('playing', onAudioPlaying);
+  audio.addEventListener('pause', onAudioPause);
+  audio.addEventListener('waiting', function () {
+    if (audio.paused) return;
+    state.buffering = true;
+    setStatus(T.buffering);
+    updatePlayUI();
+  });
+  audio.addEventListener('canplay', function () {
+    syncDuration();
+    if (state.buffering) {
+      state.buffering = false;
+      if (state.playing) setStatus(T.playing);
+      updatePlayUI();
+    }
+  });
+  audio.addEventListener('ended', onAudioEnded);
+  audio.addEventListener('error', onAudioError);
+
   /* ---------------- main loop ---------------- */
 
   function tick() {
     window.requestAnimationFrame(tick);
-    if (!state.ready || !state.yt) return;
     var now = (window.performance && window.performance.now) ? window.performance.now() : Date.now();
-    var reported = 0, dur = 0;
-    try {
-      reported = state.yt.getCurrentTime() || 0;
-      dur = state.yt.getDuration() || 0;
-    } catch (e) { return; }
-    if (dur > 0 && isFinite(dur)) state.duration = dur;
-    dur = state.duration || tracks[state.index].duration || 0;
+    syncDuration();
+    var dur = state.duration || tracks[state.index].duration || 0;
+    var reported = audio.currentTime || 0;
 
-    // Плавные часы: между обновлениями времени от YouTube дорисовываем время сами
-    // и мягко подтягиваемся к значению плеера — караоке-подсветка идёт без рывков.
+    // Плавные часы: между обновлениями currentTime дорисовываем время сами
+    // и мягко подтягиваемся к значению плеєра — караоке-подсветка идёт без рывков.
     var t;
     if (state.playing && !state.dragging && !state.buffering) {
       var c = state.clock;
@@ -909,8 +904,10 @@
 
   if (els.mute) {
     els.mute.addEventListener('click', function () {
-      if (state.autoplayMuted) {
+      var wasAuto = state.autoplayMuted || state.autoplayBlocked;
+      if (wasAuto) {
         state.autoplayMuted = false;
+        state.autoplayBlocked = false;
         showSoundHint(false);
       }
       if (state.volume === 0 && !state.muted) {
@@ -921,19 +918,23 @@
         state.muted = !state.muted;
       }
       applyVolume();
+      if (wasAuto && audio.paused) requestPlay();
     });
   }
 
   if (els.volume) {
     els.volume.addEventListener('input', function () {
-      if (state.autoplayMuted) {
+      var wasAuto = state.autoplayMuted || state.autoplayBlocked;
+      if (wasAuto) {
         state.autoplayMuted = false;
+        state.autoplayBlocked = false;
         showSoundHint(false);
       }
       state.volume = clampInt(parseInt(els.volume.value, 10), 0, 100);
       if (state.volume > 0) state.muted = false;
       save(KEY + 'volume', state.volume);
       applyVolume();
+      if (wasAuto && audio.paused) requestPlay();
     });
   }
 
@@ -1016,8 +1017,13 @@
 
   if ('mediaSession' in navigator) {
     try {
-      navigator.mediaSession.setActionHandler('play', function () { if (state.ready) state.yt.playVideo(); });
-      navigator.mediaSession.setActionHandler('pause', function () { if (state.ready) state.yt.pauseVideo(); });
+      navigator.mediaSession.setActionHandler('play', function () {
+        if (state.autoplayMuted || state.autoplayBlocked) unmuteAutoplay();
+        else requestPlay();
+      });
+      navigator.mediaSession.setActionHandler('pause', function () {
+        try { audio.pause(); } catch (e) {}
+      });
       navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
       navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
       navigator.mediaSession.setActionHandler('seekto', function (d) {
@@ -1028,10 +1034,10 @@
 
   // Любое действие пользователя (клик/клавиша) снимает «тихий» автозапуск
   document.addEventListener('click', function () {
-    if (state.autoplayMuted) unmuteAutoplay();
+    if (state.autoplayMuted || state.autoplayBlocked) unmuteAutoplay();
   });
   document.addEventListener('keydown', function () {
-    if (state.autoplayMuted) unmuteAutoplay();
+    if (state.autoplayMuted || state.autoplayBlocked) unmuteAutoplay();
   });
 
   /* ---------------- init ---------------- */
@@ -1040,18 +1046,6 @@
   applyModes();
   applyVolume();
   // Всегда стартуем с первого трека (Лирика) и сразу запускаем воспроизведение
-  state.index = 0;
   selectTrack(0, true);
-  state.pendingPlay = true;
   tick();
-
-  window.onYouTubeIframeAPIReady = onApiReady;
-  if (window.YT && window.YT.Player) onApiReady();
-
-  window.setTimeout(function () {
-    if (!state.ready && !state.creating) {
-      state.apiFailed = true;
-      if (!state.playing) setStatus(T.offline);
-    }
-  }, 9000);
 })();
