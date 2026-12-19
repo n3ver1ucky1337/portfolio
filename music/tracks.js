@@ -28,7 +28,8 @@
       audio: 'audio/05.mp3',
       lrclib: 33157727,
       duration: 247,
-      cover: 'covers/05.svg'
+      cover: 'covers/05.svg',
+      syncOffset: 0.4
     },
     {
       title: 'Лирика',
