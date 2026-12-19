@@ -65,9 +65,10 @@
         <a href="#hero"><i>01</i>Головна</a>
         <a href="#about"><i>02</i>Про мене</a>
         <a href="#projects"><i>03</i>Проєкти</a>
-        <a href="#music"><i>04</i>Музика</a>
-        <a href="#skills"><i>05</i>Скіли</a>
-        <a href="#contact"><i>06</i>Контакти</a>
+        <a href="#pricing"><i>04</i>Ціни</a>
+        <a href="#music"><i>05</i>Музика</a>
+        <a href="#skills"><i>06</i>Скіли</a>
+        <a href="#contact"><i>07</i>Контакти</a>
       </nav>
 
       <div class="nav__side">
@@ -161,7 +162,7 @@
 
       <div class="hero__hud hero__hud--tl" aria-hidden="true">VOICES.OS <span>v2.0</span></div>
       <div class="hero__hud hero__hud--tr" id="presenceHud" aria-live="polite"><i></i><span id="presenceHudText">SIGNAL: STABLE</span></div>
-      <div class="hero__hud hero__hud--bl" aria-hidden="true"><span id="hudClock">00:00:00</span> // 01 / 06</div>
+      <div class="hero__hud hero__hud--bl" aria-hidden="true"><span id="hudClock">00:00:00</span> // 01 / 07</div>
       <div class="hero__hud hero__hud--br" aria-hidden="true">SCROLL TO EXPLORE</div>
 
       <a class="scroll-cue" href="#about" aria-label="Прокрутити до розділу «Про мене»"><span>SCROLL</span><i aria-hidden="true"></i></a>
@@ -198,15 +199,15 @@
 
             <div class="stats">
               <div class="stat">
-                <span class="stat__num" data-target="3">3<i>+</i></span>
+                <span class="stat__num" data-target="2">2<i>+</i></span>
                 <span class="stat__label">Роки у справі</span>
               </div>
               <div class="stat">
-                <span class="stat__num" data-target="32">32<i>+</i></span>
+                <span class="stat__num" data-target="10">10<i>+</i></span>
                 <span class="stat__label">Проєктів</span>
               </div>
               <div class="stat">
-                <span class="stat__num" data-target="54">54<i>+</i></span>
+                <span class="stat__num" data-target="15">15<i>+</i></span>
                 <span class="stat__label">Клієнтів</span>
               </div>
             </div>
@@ -419,11 +420,75 @@
       </div>
     </section>
 
+    <!-- ================= PRICING ================= -->
+    <section class="section pricing" id="pricing">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-head__index" aria-hidden="true">04</span>
+          <div class="section-head__text">
+            <span class="section-tag">// ЦІНИ</span>
+            <h2>Скільки це коштує</h2>
+          </div>
+        </div>
+
+        <div class="pricing__grid">
+          <article class="price-card reveal">
+            <div class="price-card__top">
+              <span>P.01 // SCRIPT</span>
+              <span class="price-card__badge">1–3 дні</span>
+            </div>
+            <h3>Скрипт / парсер</h3>
+            <p>Збір даних із сайтів та API, автоматизація рутини, таблиці, сповіщення в Telegram.</p>
+            <div class="price-card__price"><small>від</small> 1 500 <i>₴</i></div>
+            <div class="chips chips--soft"><span>Python</span><span>API</span><span>Парсинг</span></div>
+          </article>
+
+          <article class="price-card reveal">
+            <div class="price-card__top">
+              <span>P.02 // BOT</span>
+              <span class="price-card__badge">2–5 днів</span>
+            </div>
+            <h3>Telegram-бот</h3>
+            <p>Меню, прийом заявок, розсилки, сповіщення, проста адмінка. aiogram.</p>
+            <div class="price-card__price"><small>від</small> 3 000 <i>₴</i></div>
+            <div class="chips chips--soft"><span>aiogram</span><span>SQLite</span><span>Адмінка</span></div>
+          </article>
+
+          <article class="price-card reveal">
+            <div class="price-card__top">
+              <span>P.03 // TURNKEY</span>
+              <span class="price-card__badge">5–10 днів</span>
+            </div>
+            <h3>Бот під ключ</h3>
+            <p>Оплата, підписки, база даних, інтеграції з CRM / Google Sheets, деплой на сервер.</p>
+            <div class="price-card__price"><small>від</small> 7 000 <i>₴</i></div>
+            <div class="chips chips--soft"><span>Оплата</span><span>Інтеграції</span><span>Деплой</span></div>
+          </article>
+
+          <article class="price-card reveal">
+            <div class="price-card__top">
+              <span>P.04 // LANDING</span>
+              <span class="price-card__badge">2–4 дні</span>
+            </div>
+            <h3>Лендинг</h3>
+            <p>Адаптивна сторінка під запуск або послугу: структура, анімації, форма заявки.</p>
+            <div class="price-card__price"><small>від</small> 3 500 <i>₴</i></div>
+            <div class="chips chips--soft"><span>HTML/CSS</span><span>JS</span><span>Адаптив</span></div>
+          </article>
+        </div>
+
+        <div class="pricing__note reveal">
+          <p><b>Як формую ціну:</b> точна сума — після короткого опису задачі. <span>Перший крок безкоштовний:</span> розберу задачу і скажу ціну та термін. Підтримка й доробки — від 1 000 ₴ / міс.</p>
+          <a class="btn btn--red" href="#contact">Обговорити задачу <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= MUSIC ================= -->
     <section class="section music" id="music">
       <div class="container">
         <div class="section-head reveal">
-          <span class="section-head__index" aria-hidden="true">04</span>
+          <span class="section-head__index" aria-hidden="true">05</span>
           <div class="section-head__text">
             <span class="section-tag">// АУДІО-СИГНАЛ</span>
             <h2>Плеєр</h2>
@@ -545,7 +610,7 @@
     <section class="section skills" id="skills">
       <div class="container">
         <div class="section-head reveal">
-          <span class="section-head__index" aria-hidden="true">05</span>
+          <span class="section-head__index" aria-hidden="true">06</span>
           <div class="section-head__text">
             <span class="section-tag">// НАВИЧКИ</span>
             <h2>З чим працюю</h2>
@@ -612,7 +677,7 @@
     <section class="section contact" id="contact">
       <div class="container">
         <div class="section-head reveal">
-          <span class="section-head__index" aria-hidden="true">06</span>
+          <span class="section-head__index" aria-hidden="true">07</span>
           <div class="section-head__text">
             <span class="section-tag">// КОНТАКТ</span>
             <h2>Давай зробимо щось корисне</h2>
