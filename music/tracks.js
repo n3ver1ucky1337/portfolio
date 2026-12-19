@@ -12,7 +12,8 @@
  *   syncOffset — (необов'язково) точне підстроювання слів у секундах:
  *                плюс — слова раніше, мінус — слова пізніше (за замовчуванням 0)
  *
- * Перший трек у списку — «Лирика» (SABYST): сайт завжди починає автовідтворення з нього.
+ * Перший трек у списку — «I Really Want to Stay at Your House» (Rosa Walton & Hallie Coggins):
+ * сайт завжди починає автовідтворення з нього.
  *
  * Усі треки — локальні mp3-файли в music/audio/ (без YouTube-вбудовувань і реклами).
  * Слова підтягуються з відкритої бази LRCLIB (lrclib.net).
@@ -21,6 +22,14 @@
   var MUSIC_BASE = new URL('.', document.currentScript.src).href;
 
   var tracks = [
+    {
+      title: 'I Really Want to Stay at Your House',
+      artist: 'Rosa Walton & Hallie Coggins',
+      audio: 'audio/05.mp3',
+      lrclib: 33157727,
+      duration: 247,
+      cover: 'covers/05.svg'
+    },
     {
       title: 'Лирика',
       artist: 'SABYST',
@@ -52,14 +61,6 @@
       lrclib: 35555834,
       duration: 245,
       cover: 'covers/04.svg'
-    },
-    {
-      title: 'I Really Want to Stay at Your House',
-      artist: 'Rosa Walton & Hallie Coggins',
-      audio: 'audio/05.mp3',
-      lrclib: 33157727,
-      duration: 247,
-      cover: 'covers/05.svg'
     },
     {
       title: 'Bury the Light',

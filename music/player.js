@@ -163,7 +163,7 @@
   if (['off', 'all', 'one'].indexOf(storedRepeat) === -1) storedRepeat = 'off';
 
   var state = {
-    index: clampInt(parseInt(load(KEY + 'track', '0'), 10), 0, tracks.length - 1),
+    index: clampInt(parseInt(load(KEY + 'track_v2', '0'), 10), 0, tracks.length - 1),
     volume: clampInt(parseInt(load(KEY + 'volume', '70'), 10), 0, 100),
     shuffle: load(KEY + 'shuffle', '0') === '1',
     repeat: storedRepeat,
@@ -649,7 +649,7 @@
 
   function selectTrack(i, autoplay) {
     state.index = ((i % tracks.length) + tracks.length) % tracks.length;
-    save(KEY + 'track', state.index);
+    save(KEY + 'track_v2', state.index);
     var tr = tracks[state.index];
 
     state.current = 0;
